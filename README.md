@@ -1,8 +1,33 @@
 # TTMomentViewer.BE
 
-ASP.NET Core 9 Web API that indexes a local video library and serves moment metadata, JPEG thumbnails, and range-enabled video streams to [TTMomentViewer.FE](../TTMomentViewer.FE).
+> **This is the backend (BE) part of TTMomentViewer.** The app is split into two repositories:
+>
+> - **Backend** — [TTMomentViewer.BE](https://github.com/Dalidovich/TTMomentViewer.BE) (this repository): ASP.NET Core Web API
+> - **Frontend** — [TTMomentViewer.FE](https://github.com/Dalidovich/TTMomentViewer.FE): Angular SPA with the user interface
+>
+> Both parts are needed to run the app.
+
+ASP.NET Core 9 Web API that indexes a local video library and serves moment metadata, JPEG thumbnails, and range-enabled video streams to [TTMomentViewer.FE](https://github.com/Dalidovich/TTMomentViewer.FE).
 
 There is no database. The library is scanned once at startup and kept in memory — restart the app to pick up changes on disk.
+
+## Screenshots
+
+The user interface comes from [TTMomentViewer.FE](https://github.com/Dalidovich/TTMomentViewer.FE); this API serves the folders, thumbnails, and video streams behind it.
+
+| Feed | Folders |
+| --- | --- |
+| ![Feed](docs/screenshots/feed.png) | ![Folders](docs/screenshots/folders.png) |
+
+| Moments in a folder | Settings |
+| --- | --- |
+| ![Moments](docs/screenshots/moments.png) | ![Settings](docs/screenshots/settings.png) |
+
+| First tap enables sound |
+| --- |
+| ![Sound hint](docs/screenshots/feed-sound-hint.png) |
+
+Taken at a 390x844 viewport against a generated sample library, not a real one.
 
 ## Requirements
 
