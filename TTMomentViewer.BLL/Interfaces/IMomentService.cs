@@ -8,5 +8,7 @@ public interface IMomentService
 
     PagedResult<MomentDto>? GetFolderMoments(string folderId, int page, int pageSize);
 
+    PagedResult<MomentDto> SearchMoments(string query, int page, int pageSize);
+
     string? ResolveFilePath(string momentId);
 }

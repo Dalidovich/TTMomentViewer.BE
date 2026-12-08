@@ -26,12 +26,15 @@ public class FoldersController : ControllerBase
     }
 
     [HttpGet]
-    public ActionResult<PagedResult<FolderDto>> GetFolders([FromQuery] int page = 1, [FromQuery] int pageSize = 30)
+    public ActionResult<PagedResult<FolderDto>> GetFolders(
+        [FromQuery] int page = 1,
+        [FromQuery] int pageSize = 30,
+        [FromQuery] string? q = null)
     {
         if (page < 1 || pageSize < 1 || pageSize > MaxPageSize)
             return BadRequest(new { error = "Invalid pagination parameters.", statusCode = StatusCodes.Status400BadRequest });
 
-        return _folderService.GetFolders(page, pageSize);
+        return _folderService.GetFolders(page, pageSize, q);
     }
 
     [HttpGet("{folderId}")]

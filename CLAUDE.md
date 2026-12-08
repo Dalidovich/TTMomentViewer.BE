@@ -89,16 +89,17 @@ Base prefix `/api`, JSON camelCase. Route templates use `[Route("api/[controller
 
 | Method | Route | Description |
 |---|---|---|
-| GET | `/api/folders?page=1&pageSize=30` | Page of folders, `PagedResult<FolderDto>` |
+| GET | `/api/folders?page=1&pageSize=30&q=cats` | Page of folders, `PagedResult<FolderDto>`; optional `q` keeps folders whose name contains it (trimmed, case-insensitive), natural order kept |
 | GET | `/api/folders/{folderId}` | Single folder, `FolderDto`; 404 if unknown |
 | GET | `/api/folders/{folderId}/moments?page=1&pageSize=30` | Page of moments in a folder; 404 if the folder is unknown |
 | GET | `/api/folders/{folderId}/thumbnail` | JPEG cover of the folder = frame of the moment with `Index = 0` |
+| GET | `/api/moments?q=cats&page=1&pageSize=30` | Moment search, `PagedResult<MomentDto>`: name contains `q` (trimmed, case-insensitive), index order kept; blank `q` → `400` `{ error: "Search query is required.", statusCode }` |
 | GET | `/api/moments/{momentId}` | Single moment, `MomentDto`; 404 if unknown |
 | GET | `/api/moments/{momentId}/stream` | Video file, `PhysicalFile` with `enableRangeProcessing: true` |
 | GET | `/api/moments/{momentId}/thumbnail` | JPEG frame, `image/jpeg` |
 | GET | `/api/feed?seed=123456&page=1&pageSize=10` | Page of the global shuffled feed |
 
-**Pagination validation** — `page >= 1` and `1 <= pageSize <= 100`, otherwise `400` with `{ error, statusCode }`. `MaxPageSize = 100` is a constant on each paginated controller (`FoldersController`, `FeedController`).
+**Pagination validation** — `page >= 1` and `1 <= pageSize <= 100`, otherwise `400` with `{ error, statusCode }`. `MaxPageSize = 100` is a constant on each paginated controller (`FoldersController`, `MomentsController`, `FeedController`).
 
 There is no rescan endpoint — library changes are applied by restarting the app.
 
@@ -193,8 +194,8 @@ TTMomentViewer.Domain → (none)
 |---|---|
 | `ILibraryIndex` | `RootPath`, `Folders`, `Moments`, `Load(rootPath, folders)`, `GetFolder(folderId)`, `GetMoment(momentId)` |
 | `ILibraryScanner` | `Scan(rootPath)` → `IReadOnlyList<LibraryFolder>` |
-| `IFolderService` | `GetFolders(page, pageSize)`, `GetFolder(folderId)` |
-| `IMomentService` | `GetMoment(momentId)`, `GetFolderMoments(folderId, page, pageSize)`, `ResolveFilePath(momentId)` |
+| `IFolderService` | `GetFolders(page, pageSize, query)`, `GetFolder(folderId)` |
+| `IMomentService` | `GetMoment(momentId)`, `GetFolderMoments(folderId, page, pageSize)`, `SearchMoments(query, page, pageSize)`, `ResolveFilePath(momentId)` |
 | `IFeedService` | `GetFeed(seed, page, pageSize)` |
 | `IThumbnailService` | `GetMomentThumbnailAsync(momentId)`, `GetFolderThumbnailAsync(folderId)` |
 | `IVideoProcessingService` | `ExtractFrame(videoPath)` → `byte[]?` |
@@ -205,3 +206,4 @@ TTMomentViewer.Domain → (none)
 |---|---|
 | `NaturalComparer` | Singleton `IComparer<string>` doing digit-aware comparison, case-insensitive, ordinal tie-break |
 | `IdHasher` | `HashFolderName`, `HashRelativePath`, `NormalizeRelativePath` |
+| `NameSearch` | `Filter(items, getName, query)` — trimmed, case-insensitive substring filter shared by folder and moment search |

@@ -1,4 +1,5 @@
 using TTMomentViewer.BLL.DTOs;
+using TTMomentViewer.BLL.Helpers;
 using TTMomentViewer.BLL.Interfaces;
 
 namespace TTMomentViewer.BLL.Services;
@@ -12,9 +13,9 @@ public class FolderService : IFolderService
         _index = index;
     }
 
-    public PagedResult<FolderDto> GetFolders(int page, int pageSize)
+    public PagedResult<FolderDto> GetFolders(int page, int pageSize, string? query)
     {
-        var folders = _index.Folders;
+        var folders = NameSearch.Filter(_index.Folders, folder => folder.Name, query);
 
         return new PagedResult<FolderDto>
         {

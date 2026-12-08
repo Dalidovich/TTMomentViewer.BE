@@ -9,6 +9,8 @@ namespace TTMomentViewer.API.Controllers;
 [Route("api/[controller]")]
 public class MomentsController : ControllerBase
 {
+    private const int MaxPageSize = 100;
+
     private readonly IMomentService _momentService;
     private readonly IThumbnailService _thumbnailService;
 
@@ -16,6 +18,21 @@ public class MomentsController : ControllerBase
     {
         _momentService = momentService;
         _thumbnailService = thumbnailService;
+    }
+
+    [HttpGet]
+    public ActionResult<PagedResult<MomentDto>> SearchMoments(
+        [FromQuery] string? q,
+        [FromQuery] int page = 1,
+        [FromQuery] int pageSize = 30)
+    {
+        if (string.IsNullOrWhiteSpace(q))
+            return BadRequest(new { error = "Search query is required.", statusCode = StatusCodes.Status400BadRequest });
+
+        if (page < 1 || pageSize < 1 || pageSize > MaxPageSize)
+            return BadRequest(new { error = "Invalid pagination parameters.", statusCode = StatusCodes.Status400BadRequest });
+
+        return _momentService.SearchMoments(q, page, pageSize);
     }
 
     [HttpGet("{momentId}")]

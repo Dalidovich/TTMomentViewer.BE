@@ -1,4 +1,5 @@
 using TTMomentViewer.BLL.DTOs;
+using TTMomentViewer.BLL.Helpers;
 using TTMomentViewer.BLL.Interfaces;
 
 namespace TTMomentViewer.BLL.Services;
@@ -24,6 +25,19 @@ public class MomentService : IMomentService
         if (folder is null) return null;
 
         var moments = folder.Moments;
+
+        return new PagedResult<MomentDto>
+        {
+            Items = moments.Skip((page - 1) * pageSize).Take(pageSize).Select(MomentDto.FromEntity).ToList(),
+            Page = page,
+            PageSize = pageSize,
+            TotalCount = moments.Count
+        };
+    }
+
+    public PagedResult<MomentDto> SearchMoments(string query, int page, int pageSize)
+    {
+        var moments = NameSearch.Filter(_index.Moments, moment => moment.Name, query);
 
         return new PagedResult<MomentDto>
         {
